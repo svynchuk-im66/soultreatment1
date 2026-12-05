@@ -11,7 +11,7 @@ export const SYSTEM_PROMPT = [
 export function buildPrompt(method: MethodData, portrait: string, answered: Answered[]): string {
   const lines = answered.map((item) =>
     method.scoring === 'sum'
-      ? `${item.question.id}. ${item.question.text} Відповідь: ${item.answer} з 5`
+      ? `${item.question.id}. ${item.question.text} Відповідь: ${item.label === String(item.answer) ? `${item.label} з 5` : item.label}`
       : `${item.question.id}. Обрано: ${item.label}`,
   );
 

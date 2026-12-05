@@ -6,6 +6,7 @@ services:
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       JWT_SECRET: ${JWT_SECRET:?Задайте JWT_SECRET у файлі .env}
       MONGO_URL: mongodb://mongo:27017/soultreatment
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       OLLAMA_URL: http://ollama:11434
       OLLAMA_MODEL: ${OLLAMA_MODEL:-gemma3:4b}
     depends_on: [mongo, ollama]

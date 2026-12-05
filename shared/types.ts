@@ -12,4 +12,8 @@ export interface MethodInfo {
   title: string;
   description: string;
   questions: Question[];
+  custom: boolean;
+  isPublic: boolean;
+  mine: boolean;
+  canDelete: boolean;
 }

@@ -37,6 +37,15 @@ export async function loginWithGoogle(req: Request, res: Response) {
   }
 }
 
+/** id користувача з cookie або null для гостя */
+export function currentUserId(req: Request): string | null {
+  try {
+    return (jwt.verify(req.cookies.token, secret()) as { id: string }).id;
+  } catch {
+    return null;
+  }
+}
+
 export function requireAuth(req: Request, res: Response, next: NextFunction) {
   try {
     const data = jwt.verify(req.cookies.token, secret()) as { id: string };

@@ -23,6 +23,9 @@ resultSchema.index({ userId: 1, methodId: 1 }, { unique: true });
 
 const methodSchema = new mongoose.Schema({
   code: { type: String, required: true, unique: true },
+  // Порожньо для стандартних тестів
+  ownerId: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  isPublic: { type: Boolean, default: false },
   order: Number,
   title: { type: String, required: true },
   description: String,

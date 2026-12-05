@@ -621,3 +621,12 @@ button.brand, button.nav-link { cursor: pointer; font: inherit; background: none
   gap: 8px;
   width: 100%;
 }
+
+/* Форма створення методики */
+.create-form { display: flex; flex-direction: column; gap: 12px; }
+.create-form label { display: flex; flex-direction: column; gap: 4px; font-weight: 600; }
+.create-form label.check { flex-direction: row; align-items: center; gap: 8px; }
+.create-form input:not([type="checkbox"]), .create-form textarea {
+  font: inherit; font-weight: 400; color: var(--text-main); background: var(--option-bg);
+  border: 1.5px solid var(--border-accent); border-radius: 10px; padding: 10px; width: 100%; resize: vertical;
+}

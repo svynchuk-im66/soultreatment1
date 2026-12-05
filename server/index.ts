@@ -3,9 +3,10 @@ import cookieParser from 'cookie-parser';
 import mongoose from 'mongoose';
 import path from 'node:path';
 import { loginWithGoogle, requireAuth } from './auth.js';
-import { Method, Result, User } from './db.js';
+import { Result, User } from './db.js';
+import { findMethod, methodRoutes } from './methodRoutes.js';
 import { seedMethods } from './seed.js';
-import { evaluate, type MethodData } from './scoring.js';
+import { evaluate } from './scoring.js';
 import { askAi } from './ai.js';
 import { buildPrompt } from './prompts.js';
 
@@ -21,27 +22,18 @@ await mongoose.connect(process.env.MONGO_URL ?? 'mongodb://localhost:27017/soult
 
 await seedMethods();
 
-async function findMethod(code: unknown) {
-  return (await Method.findOne({ code: String(code) }).lean()) as unknown as MethodData | null;
-}
-
 const app = express();
-app.use(express.json({ limit: '20kb' }), cookieParser());
+app.use(express.json({ limit: '100kb' }), cookieParser());
 
 app.get('/api/config', (_req, res) => {
   res.json({ googleClientId: process.env.GOOGLE_CLIENT_ID ?? '' });
 });
 
-app.get('/api/methods', async (_req, res) => {
-  const methods = (await Method.find().sort({ order: 1 }).lean()) as unknown as MethodData[];
-  res.json({
-    methods: methods.map((m) => ({ id: m.code, title: m.title, description: m.description, questions: m.questions })),
-  });
-});
+app.use('/api/methods', methodRoutes);
 
 // Підрахунок без збереження — для гостей
 app.post('/api/evaluate', async (req, res) => {
-  const method = await findMethod(req.body?.methodId);
+  const method = await findMethod(req.body?.methodId, req);
   const evaluated = method && evaluate(method, req.body?.answers ?? {});
   if (!method || !evaluated) return res.status(400).json({ error: 'Некоректні відповіді' });
   res.json({ result: { methodId: method.code, answers: req.body.answers, summary: evaluated.summary, portrait: evaluated.portrait, aiReview: '' } });
@@ -64,7 +56,7 @@ app.get('/api/results', requireAuth, async (_req, res) => {
 });
 
 app.post('/api/results', requireAuth, async (req, res) => {
-  const method = await findMethod(req.body?.methodId);
+  const method = await findMethod(req.body?.methodId, req);
   const evaluated = method && evaluate(method, req.body?.answers ?? {});
   if (!method || !evaluated) return res.status(400).json({ error: 'Некоректні відповіді' });
 

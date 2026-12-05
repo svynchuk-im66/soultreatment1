@@ -25,7 +25,9 @@
 | Метод | Адреса | Вхід потрібен | Дія |
 |---|---|---|---|
 | GET | /api/config | ні | Google Client ID |
-| GET | /api/methods | ні | Тести з бази |
+| GET | /api/methods | ні | Стандартні, публічні та власні тести |
+| POST | /api/methods | так | Створення власної методики |
+| DELETE | /api/methods/:code | так | Видалення власної (адміністратор — будь-якої користувацької) |
 | POST | /api/evaluate | ні | Підрахунок для гостя |
 | POST | /api/auth/google | ні | Вхід або реєстрація |
 | POST | /api/auth/logout | ні | Вихід |

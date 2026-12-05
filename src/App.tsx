@@ -5,10 +5,11 @@ import Header from './components/Header';
 import ThemeSwitcher from './components/ThemeSwitcher';
 import Home from './pages/Home';
 import Methods from './pages/Methods';
+import CreateMethod from './pages/CreateMethod';
 import Quiz from './pages/Quiz';
 import type { MethodInfo } from '../shared/types';
 
-export type Page = { name: 'home' } | { name: 'methods' } | { name: 'quiz'; method: MethodInfo };
+export type Page = { name: 'home' } | { name: 'methods' } | { name: 'create' } | { name: 'quiz'; method: MethodInfo };
 
 export default function App() {
   const [page, setPage] = useState<Page>({ name: 'home' });
@@ -22,13 +23,19 @@ export default function App() {
     api<{ googleClientId: string }>('/api/config')
       .then((data) => setClientId(data.googleClientId))
       .catch(() => setError('Сервер недоступний'));
-    api<{ methods: MethodInfo[] }>('/api/methods')
-      .then((data) => setMethods(data.methods))
-      .catch(() => setError('Не вдалося завантажити методики'));
     api<{ user: User }>('/api/me')
       .then((data) => setUser(data.user))
       .catch(() => {});
   }, []);
+
+  function loadMethods() {
+    api<{ methods: MethodInfo[] }>('/api/methods')
+      .then((data) => setMethods(data.methods))
+      .catch(() => setError('Не вдалося завантажити методики'));
+  }
+
+  // Після входу чи виходу список доступних методик змінюється
+  useEffect(loadMethods, [user]);
 
   useEffect(() => {
     if (!user) return setResults([]);
@@ -57,7 +64,10 @@ export default function App() {
         </header>
         {error && <p className="card" role="alert">{error}</p>}
         {page.name === 'home' && <Home go={go} />}
-        {page.name === 'methods' && <Methods methods={methods} results={results} go={go} />}
+        {page.name === 'methods' && <Methods methods={methods} results={results} user={user} go={go} onChanged={loadMethods} onError={setError} />}
+        {page.name === 'create' && user && (
+          <CreateMethod onDone={() => { loadMethods(); go({ name: 'methods' }); }} />
+        )}
         {page.name === 'quiz' && (
           <Quiz
             key={page.method.id}
