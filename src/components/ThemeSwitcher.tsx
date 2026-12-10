@@ -89,7 +89,7 @@ export default function ThemeSwitcher({ userEmail }: { userEmail?: string }) {
     }
   }
 
-  const themes = userEmail ? [...THEMES, ['custom', 'Персоналізувати']] : THEMES;
+  const themes = userEmail ? [...THEMES, ['custom', 'Персональна']] : THEMES;
 
   return (
     <footer className="theme-footer">
